@@ -1,5 +1,5 @@
 // Casa · keeps the app on the phone so it opens without network; always tries the newest version first.
-var CACHE = 'casa-v0.15';
+var CACHE = 'casa-v0.16';
 var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {

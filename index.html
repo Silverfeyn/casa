@@ -734,7 +734,10 @@
   html.phone .chip { font-size: 13px; padding: 4px 9px; }
   html.phone .agenda .more { padding-left: 75px; font-size: 14px; }
   html.phone .agenda .none { font-size: 17px; }
-  html.phone .row { grid-gap: 12px; }
+  html.phone .row { grid-gap: 12px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  html.phone .row > * { min-width: 0; }
+  html.phone .tl .tle { font-size: 20px; margin-right: 8px; }
+  html.phone .tile .fl span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   html.phone .tile { padding: 14px 14px 10px; min-height: 0; }
   html.phone .tile .head { font-size: 15px; }
   html.phone .big b { font-size: 40px; }
@@ -918,12 +921,12 @@
 
 <div id="night" class="night"><div id="nightNote" class="nn"></div></div>
 
-<div id="meter" class="meter" style="display:none">v0.15</div>
+<div id="meter" class="meter" style="display:none">v0.16</div>
 
 <script>
 (function () {
   'use strict';
-  var VERSION = 'v0.15';
+  var VERSION = 'v0.16';
   // The same page runs on the wall (kiosk app, file://) and on the phones (web app, https)
   var IS_PHONE = location.protocol !== 'file:' && !/[?&]wall\b/.test(location.search);
   if (IS_PHONE) document.documentElement.classList.add('phone');
@@ -1522,7 +1525,7 @@
   function listById(id) { for (var i = 0; i < state.lists.length; i++) if (state.lists[i].id === id) return state.lists[i]; return state.lists[0]; }
   function doneCount(l) { return l.items.filter(function (x) { return x.d; }).length; }
   function listStatus(l) { return l.kind === 'pack' ? doneCount(l) + '/' + l.items.length : String(l.items.length); }
-  function listStatusLong(l) { return l.kind === 'pack' ? doneCount(l) + '/' + l.items.length : l.items.length + (l.items.length === 1 ? ' item' : ' items'); }
+  function listStatusLong(l) { return l.kind === 'pack' ? doneCount(l) + '/' + l.items.length : IS_PHONE ? String(l.items.length) : l.items.length + (l.items.length === 1 ? ' item' : ' items'); }
 
   // ================= Theme =================
   function isDarkNow() {
