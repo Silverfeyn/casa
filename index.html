@@ -843,13 +843,18 @@
   .tvrow { display: flex; flex-wrap: wrap; align-items: center; margin-top: 12px; }
   .tvrow .seg { flex: 1 1 auto; margin: 0 12px 0 0; }
   .tvrow .seg button { font-size: 18px; padding: 11px 0; }
-  .tvdv { display: flex; align-items: center; justify-content: center; height: 50px; padding: 0 20px; border-radius: 999px; font-size: 18px; background: var(--card); border: 1px solid var(--card-line); box-shadow: var(--shadow-sm); color: var(--ink); white-space: nowrap; }
-  .tvdv i { font-style: normal; margin-right: 8px; }
-  .tvdv.on { background: var(--lit-bg); color: var(--lit); font-weight: 500; }
-  .tvdv.busy i { animation: ltpulse 0.8s ease-in-out infinite alternate; }
+  .dvbox { display: flex; align-items: center; }
+  .dvbox .dvl { font-size: 18px; margin-right: 10px; white-space: nowrap; }
+  .tvrow .dvbox .seg { flex: none; margin: 0; }
+  .tvrow .dvbox .seg button { flex: none; padding: 11px 18px; }
+  .tvrow .dvbox .seg button.sel.lit { background: var(--lit-bg); color: var(--lit); }
+  .tvrow .dvbox .seg button.busy { animation: ltpulse 0.8s ease-in-out infinite alternate; }
   html.phone .tvrow .seg { flex-basis: 100%; margin: 0 0 8px; }
   html.phone .tvrow .seg button { font-size: 15px; padding: 9px 0; }
-  html.phone .tvdv { width: 100%; height: 42px; font-size: 16px; }
+  html.phone .dvbox { width: 100%; justify-content: space-between; }
+  html.phone .dvbox .dvl { font-size: 16px; }
+  html.phone .tvrow .dvbox .seg { flex: none; flex-basis: auto; margin: 0; }
+  html.phone .tvrow .dvbox .seg button { padding: 9px 20px; }
   .ltbtns .pillbtn + .pillbtn { margin-left: 10px; }
   html.phone .ltbtns .pillbtn { padding: 0 14px; font-size: 16px; height: 40px; }
   .lsheet .srow > span { font-size: 20px; }
@@ -1014,12 +1019,12 @@
 
 <div id="night" class="night"><div id="nightNote" class="nn"></div></div>
 
-<div id="meter" class="meter" style="display:none">v0.25</div>
+<div id="meter" class="meter" style="display:none">v0.26</div>
 
 <script>
 (function () {
   'use strict';
-  var VERSION = 'v0.25';
+  var VERSION = 'v0.26';
   // The same page runs on the wall (kiosk app, file://) and on the phones (web app, https)
   var IS_PHONE = location.protocol !== 'file:' && !/[?&]wall\b/.test(location.search);
   if (IS_PHONE) document.documentElement.classList.add('phone');
@@ -3267,12 +3272,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // ================= Lights (Govee, through Odín's account: only the script knows the Govee key) =================
   // Rooms are shared (state.lights: rooms + which light is where); what the lights are doing is asked when needed.
-  var LT = { list: null, st: {}, err: '', when: 0, loading: false, busy: {}, today: 0, lpAt: 0, touched: {}, dvLast: null, noDv: {} };
-  try { var lt0 = JSON.parse(localStorage.getItem('tm21lights') || 'null'); if (lt0) { LT.list = lt0.list || null; LT.st = lt0.st || {}; LT.dvLast = lt0.dvLast || null; LT.noDv = lt0.noDv || {}; } } catch (e) {}
+  var LT = { list: null, st: {}, err: '', when: 0, loading: false, busy: {}, today: 0, lpAt: 0, touched: {}, dvLast: null, noDv: {}, dvRep: null, dvBusy: null };
+  try { var lt0 = JSON.parse(localStorage.getItem('tm21lights') || 'null'); if (lt0) { LT.list = lt0.list || null; LT.st = lt0.st || {}; LT.dvLast = lt0.dvLast || null; LT.noDv = lt0.noDv || {}; LT.dvRep = lt0.dvRep || null; } } catch (e) {}
   var BULB = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.7.6 1.2 1.4 1.3 2.3h5.2c.1-.9.6-1.7 1.3-2.3A6.5 6.5 0 0 0 12 2.5z"/></svg>';
   var POWER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>';
   var ROOM_HINTS = [[/despacho|oficina|office|b[uü]ro|arbeit|escritorio|desk|study/i, 'Despacho'], [/sal[oó]n|living|wohn|sof[aá]|\btv\b|comedor|dining|lounge/i, 'Salón'], [/dormitorio|habitaci[oó]n|bed|schlaf|cama|cuarto|nacht/i, 'Dormitorio']];
-  function ltKeep() { try { localStorage.setItem('tm21lights', JSON.stringify({ list: LT.list, st: LT.st, dvLast: LT.dvLast, noDv: LT.noDv })); } catch (e) {} }
+  function ltKeep() { try { localStorage.setItem('tm21lights', JSON.stringify({ list: LT.list, st: LT.st, dvLast: LT.dvLast, noDv: LT.noDv, dvRep: LT.dvRep })); } catch (e) {} }
   function ltMerge(id, s) {                    // a newer answer adds to what we know (a short answer never wipes on/brightness)
     if (!s || s.err) return;
     var n = Object.assign({}, LT.st[id] || {}, s);
@@ -3358,11 +3363,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     return can.filter(function (l) { return pick.indexOf(l.id) > -1; }).map(function (l) { return l.id; });
   }
-  function dvIsOn() {
-    var ids = dvIds(), last = LT.dvLast, age = last ? Date.now() - last.at : 1e12;
-    if (last && age < 120000) return !!last.on;                         // just switched: trust that
-    if (ids.some(function (id) { return LT.st[id] && LT.st[id].dv === true; })) return true;
-    return !!(last && last.on && age < 30 * 60000);
+  function dvGuess() {                         // true / false / null (don't know): what the On | Off buttons highlight
+    var last = LT.dvLast, rep = LT.dvRep, now = Date.now();
+    if (last && now - last.at < 120000) return !!last.on;                                   // just pressed
+    if (rep && now - rep.at < 15 * 60000 && (!last || rep.at > last.at + 70000)) return !!rep.on;   // Govee's report, newer than our press
+    if (last && now - last.at < 30 * 60000) return !!last.on;
+    return null;
   }
   function dvIds() { return dvChosen().filter(function (id) { var l = lightById(id); return l && roomOfLight(l) !== '-'; }); }
   function tvRow() {
@@ -3374,8 +3380,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     var dv = dvIds();
     if (dv.length) {
-      var on = dvIsOn(), busy = dv.some(function (id) { return LT.busy[id]; });
-      h += '<button type="button" class="tvdv press' + (on ? ' on' : '') + (busy ? ' busy' : '') + '" data-act="lt-dv"><i>🎬</i>DreamView</button>';
+      var g = dvGuess(), busy = dv.some(function (id) { return LT.busy[id]; }) ? LT.dvBusy : null;
+      h += '<div class="dvbox"><span class="dvl">🎬 DreamView</span><div class="seg">' +
+           '<button type="button" data-act="lt-dv" data-k="1" class="' + (g === true ? 'sel lit' : '') + (busy === 1 ? ' busy' : '') + '">On</button>' +
+           '<button type="button" data-act="lt-dv" data-k="0" class="' + (g === false ? 'sel' : '') + (busy === 0 ? ' busy' : '') + '">Off</button></div></div>';
     }
     return h + '</div>';
   }
@@ -3410,6 +3418,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (err || !j || !j.ok) { LT.err = lightsErr(err, j); lightsShowAll(); return; }
       LT.err = ''; LT.list = j.lights || []; LT.today = j.today || 0;
       Object.keys(j.states || {}).forEach(function (id) { if (!LT.busy[id] && !((LT.touched[id] || 0) > t0)) ltMerge(id, j.states[id]); });
+      var d0 = dvIds()[0], r0 = d0 && j.states && j.states[d0];
+      if (r0 && !r0.err && r0.dv !== undefined && !LT.busy[d0] && !((LT.touched[d0] || 0) > t0)) LT.dvRep = { on: !!r0.dv, at: Date.now() };
       ltKeep(); autoRooms(); lightsShowAll();
     });
   }
@@ -3474,11 +3484,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var el = e.target.closest('[data-act]'); if (!el) return;
     var act = el.getAttribute('data-act');
     if (act === 'lt-hdmi') { lightsSend([el.getAttribute('data-id')], 'hdmi', +el.getAttribute('data-k')); return; }
-    if (act === 'lt-dv') {
-      var dv = dvIds().filter(function (id) { return !isOffline(id); }), dvOn = dvIsOn();
+    if (act === 'lt-dv') {                     // On always switches on, Off always off, whatever the screen thought
+      var dv = dvIds().filter(function (id) { return !isOffline(id); }), want = +el.getAttribute('data-k'), prev = LT.dvLast;
       if (!dv.length) { toast('The DreamView lights are offline'); return; }
-      LT.dvLast = { on: !dvOn, at: Date.now() }; ltKeep();
-      lightsSend(dv, 'dv', dvOn ? 0 : 1, function (ok) { if (!ok.length) { LT.dvLast = { on: dvOn, at: Date.now() }; ltKeep(); lightsShowAll(); } });
+      LT.dvLast = { on: !!want, at: Date.now() }; LT.dvBusy = want; ltKeep();
+      lightsSend(dv, 'dv', want, function (ok) { LT.dvBusy = null; if (!ok.length) { LT.dvLast = prev; ltKeep(); } lightsShowAll(); });
       return;
     }
     if (act === 'lt-alloff') roomTap('*off');
@@ -3501,9 +3511,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var dvCan = (LT.list || []).filter(function (l) { return l.dv && !LT.noDv[l.id]; });
     if (dvCan.length) {
       var dvOn = dvChosen();
-      h += '<div class="sd" style="margin:12px 0 4px">🎬 DreamView button switches these. The Sync Box starts your Govee DreamView group, lamps included.</div><div class="spotchips">' + dvCan.map(function (l) {
+      h += '<div class="sd" style="margin:12px 0 4px">🎬 DreamView On | Off switches these. The Sync Box starts your Govee DreamView group, lamps included.</div><div class="spotchips">' + dvCan.map(function (l) {
         return '<button type="button" class="press' + (dvOn.indexOf(l.id) > -1 ? ' sel' : '') + '" data-act="lt-dvpick" data-k="' + esc(l.id) + '">' + esc(l.name) + '</button>';
       }).join('') + '</div>';
+      var rp = LT.dvRep, rd = rp ? new Date(rp.at) : null;
+      h += '<div class="sd">Govee’s report: ' + (rp ? 'DreamView ' + (rp.on ? 'on' : 'off') + ' · ' + hm(rd.getHours() * 60 + rd.getMinutes()) : 'none yet') + '</div>';
     }
     h += '<div class="sd" style="margin:12px 0 4px">Rooms</div><div class="rchips">' + rooms.map(function (x) { return '<span>' + esc(x) + '<button type="button" data-act="lt-rmroom" data-k="' + esc(x) + '" aria-label="Remove room">×</button></span>'; }).join('') + '</div>' +
          '<div class="stadd"><input id="ltRoomIn" class="lname-in" type="text" autocomplete="off" placeholder="New room"><button type="button" class="linkrow press" data-act="lt-addroom">Add</button></div>' +
