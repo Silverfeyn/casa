@@ -836,6 +836,9 @@
   .ltfoot { display: flex; justify-content: center; margin: 4px 0 18px; }
   .ltnote { padding: 18px 4px; font-size: 18px; }
   #lightsView .pillbtn.dim { opacity: 0.45; }
+  .ltbtns { display: flex; }
+  .ltbtns .pillbtn + .pillbtn { margin-left: 10px; }
+  html.phone .ltbtns .pillbtn { padding: 0 14px; font-size: 16px; height: 40px; }
   .lsheet .srow > span { font-size: 20px; }
   .lsheet .lsl { margin: 10px 0 6px; font-size: 16px; }
   .lsheet .lsl span { width: 64px; }
@@ -976,7 +979,7 @@
 <div id="lightsView" class="view gone">
   <div class="vhead">
     <div class="vtitle left">Lights</div>
-    <button class="pillbtn smallbtn press" type="button" data-act="lt-alloff">All off</button>
+    <div class="ltbtns"><button class="pillbtn smallbtn press" type="button" data-act="lt-allon">All on</button><button class="pillbtn smallbtn press" type="button" data-act="lt-alloff">All off</button></div>
   </div>
   <div id="ltBody" class="lvbody"></div>
 </div>
@@ -998,12 +1001,12 @@
 
 <div id="night" class="night"><div id="nightNote" class="nn"></div></div>
 
-<div id="meter" class="meter" style="display:none">v0.20</div>
+<div id="meter" class="meter" style="display:none">v0.21</div>
 
 <script>
 (function () {
   'use strict';
-  var VERSION = 'v0.20';
+  var VERSION = 'v0.21';
   // The same page runs on the wall (kiosk app, file://) and on the phones (web app, https)
   var IS_PHONE = location.protocol !== 'file:' && !/[?&]wall\b/.test(location.search);
   if (IS_PHONE) document.documentElement.classList.add('phone');
@@ -3282,7 +3285,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function isOn(l) { return !!(LT.st[l.id] && LT.st[l.id].on); }
   function renderLights() {                    // the Lights page: a heading per room, its lights as tiles (tap = on/off, hold = dim)
     if (current !== 'lights') return;
-    var body = $('ltBody'), h = '', any = false;
+    var body = $('ltBody'), h = '', any = false, anyOff = false;
     if (!SYNC.url) h = '<div class="sd ltnote">Connect Odín’s account first: Settings → Odín’s account.</div>';
     else if (!LT.list) h = '<div class="sd ltnote">' + (LT.err ? '⚠️ ' + esc(LT.err) : '⏳ Asking Govee…') + '</div>';
     else {
@@ -3291,6 +3294,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       gs.forEach(function (g) {
         var on = g.lights.filter(isOn).length;
         if (on) any = true;
+        if (on < g.lights.length) anyOff = true;
         h += '<div class="lsec"><div class="lsh"><span><b>' + esc(g.name) + '</b><small>' + (on ? (on === g.lights.length ? (g.lights.length > 1 ? 'All on' : 'On') : on + ' of ' + g.lights.length + ' on') : 'Off') + '</small></span>' +
              '<button type="button" class="pin' + (on ? ' on' : '') + '" data-act="lt-room" data-k="' + esc(g.name) + '" aria-label="Whole room on or off"><i></i></button></div><div class="lgrid">';
         g.lights.forEach(function (l) { h += lightTile(l, g.key); });
@@ -3301,7 +3305,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       h += '<div class="ltfoot"><button type="button" class="linkrow press" data-act="lt-rooms">Rooms &amp; lights</button></div>';
     }
     body.innerHTML = h;
-    var ao = $('lightsView').querySelector('[data-act="lt-alloff"]'); if (ao) ao.classList.toggle('dim', !any);
+    var ao = $('lightsView').querySelector('[data-act="lt-alloff"]'), an = $('lightsView').querySelector('[data-act="lt-allon"]');
+    if (ao) ao.classList.toggle('dim', !any);
+    if (an) an.classList.toggle('dim', !anyOff);
   }
   function shortName(name, room) {             // "Luz Techo Despacho" in Despacho → "Luz Techo"
     if (!room) return name;
@@ -3371,6 +3377,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
   }
   function roomTap(key) {
+    if (key === '*on') {
+      var off = (LT.list || []).filter(function (l) { return roomOfLight(l) !== '-' && !isOn(l); }).map(function (l) { return l.id; });
+      if (!off.length) { toast('All lights are on'); return; }
+      lightsSend(off, 'on'); return;
+    }
     if (key === '*off') {
       var on = (LT.list || []).filter(function (l) { return roomOfLight(l) !== '-' && isOn(l); }).map(function (l) { return l.id; });
       if (!on.length) { toast('All lights are off'); return; }
@@ -3399,6 +3410,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var el = e.target.closest('[data-act]'); if (!el) return;
     var act = el.getAttribute('data-act');
     if (act === 'lt-alloff') roomTap('*off');
+    else if (act === 'lt-allon') roomTap('*on');
     else if (act === 'lt-room') roomTap(el.getAttribute('data-k'));
     else if (act === 'lt-rooms') { go('settings'); setTimeout(function () { var c = $('ltCard'); if (c) c.scrollIntoView(); }, 60); }
   });
