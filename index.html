@@ -4022,6 +4022,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   resetIdle();
 })();
 </script>
-<script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register('sw.js');</script>
+<script>
+// Casa updates itself: the helper below asks GitHub for the newest version each time; when a new version takes over, the page reloads once
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+  (function () {
+    var sw = navigator.serviceWorker, had = !!sw.controller, done = false;
+    sw.register('sw.js', { updateViaCache: 'none' }).then(function (r) { r.update(); }).catch(function () {});
+    sw.addEventListener('controllerchange', function () { if (had && !done) { done = true; location.reload(); } });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) sw.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {}); });
+  })();
+}
+</script>
 </body>
 </html>
