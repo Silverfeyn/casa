@@ -810,6 +810,57 @@
   .grid.editing .ti .em { display: none; }
   .grid.editing .ti .drag { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; border-radius: 13px; background: var(--soft); color: var(--muted); margin-right: 12px; touch-action: none; }
   .dragging { z-index: 10; transition: none !important; box-shadow: 0 14px 30px rgba(0,0,0,0.22) !important; }
+  /* ===== v0.18 lights ===== */
+  body { --lit: #B7791F; --lit-bg: #FBE7BE; }
+  body.th-paper-dark, body.th-ivory-dark, body.th-glass-dark { --lit: #F2C14E; --lit-bg: #3D3116; }
+  body.th-glass-light { --lit-bg: rgba(251,231,190,0.92); }
+  .lights { display: none; }
+  .lights.shown { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); grid-gap: 14px; margin-top: auto; }
+  .lights.shown + .row { margin-top: 20px; }
+  .lr { display: flex; align-items: center; min-width: 0; padding: 14px 14px; text-align: left; color: var(--ink); background: var(--card); border: 1px solid var(--card-line); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .lr .lb { width: 44px; height: 44px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--soft); color: var(--muted); margin-right: 12px; transition: background-color 0.25s, color 0.25s; }
+  .lr .lw { min-width: 0; }
+  .lr .ln { display: block; font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lr .ls { display: block; font-size: 15px; color: var(--muted); margin-top: 1px; white-space: nowrap; }
+  .lr.on .lb { background: var(--lit-bg); color: var(--lit); }
+  .lr.on .lb svg { fill: currentColor; fill-opacity: 0.25; }
+  .lr.busy .lb { animation: ltpulse 0.8s ease-in-out infinite alternate; }
+  .lr.dim { opacity: 0.5; }
+  @keyframes ltpulse { from { opacity: 1; } to { opacity: 0.35; } }
+  html.phone .lights.shown { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-gap: 10px; margin-top: 0; margin-bottom: 12px; }
+  html.phone .lights.shown + .row { margin-top: 0; }
+  html.phone .lr { padding: 10px 10px; }
+  html.phone .lr .lb { width: 36px; height: 36px; margin-right: 10px; }
+  html.phone .lr .ln { font-size: 16px; }
+  html.phone .lr .ls { font-size: 13px; }
+  .lone { padding: 12px 0 10px; }
+  .lone + .lone { border-top: 1px solid var(--line); }
+  .lone .lhd { display: flex; align-items: center; justify-content: space-between; }
+  .lone .lhd b { font-size: 21px; font-weight: 400; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lone .lhd .pin i { margin-right: 0; }
+  .lone.busy .lhd b { opacity: 0.5; }
+  .lsl { display: flex; align-items: center; margin-top: 8px; font-size: 15px; color: var(--muted); }
+  .lsl span { width: 58px; flex: none; }
+  .lsl span:last-child { width: auto; margin-left: 10px; }
+  .lsl input { flex: 1; min-width: 0; height: 40px; }
+  .lerr { font-size: 15px; color: #D24B4B; margin-top: 8px; }
+  .lsel { font-size: 16px; padding: 7px 8px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--raise); color: var(--ink); max-width: 52%; }
+  .srow.lrw > span { font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 10px; }
+  .rchips { display: flex; flex-wrap: wrap; margin: 4px 0 2px; }
+  .rchips span { display: flex; align-items: center; font-size: 16px; padding: 6px 6px 6px 13px; border-radius: 999px; background: var(--soft); margin: 0 8px 8px 0; }
+  .rchips button { width: 28px; height: 28px; border-radius: 50%; margin-left: 4px; color: var(--muted); font-size: 18px; line-height: 1; }
+  /* wall: one line of rooms, icon above the name so long names fit */
+  html:not(.phone) .lr { flex-direction: column; align-items: flex-start; padding: 14px 16px 12px; }
+  html:not(.phone) .lr .lb { margin: 0 0 10px; }
+  html:not(.phone) .lr .lw { width: 100%; }
+  /* sliders in the theme's colours (Chrome/WebView and Firefox) */
+  .lsl input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; padding: 0; margin: 0; }
+  .lsl input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: var(--trk, var(--line)); }
+  .lsl input[type=range]::-moz-range-track { height: 10px; border-radius: 5px; background: var(--trk, var(--line)); border: none; }
+  .lsl input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; background: #fff; border: none; box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+  .lsl input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border-radius: 50%; background: #fff; border: none; box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+  .lsl input[data-lt="br"] { --trk: linear-gradient(90deg, var(--soft), var(--lit)); }
+  .lsl input[data-lt="ct"] { --trk: linear-gradient(90deg, #F5A54A, #FBE7C6 45%, #D9E8FF); }
 </style>
 </head>
 <body class="s-paper th-paper-light">
@@ -833,6 +884,8 @@
   </section>
 
   <section id="agenda" class="card agenda"></section>
+
+  <section id="lightsRow" class="lights"></section>
 
   <section class="row">
     <div id="freezerTile" class="card tile press"></div>
@@ -926,12 +979,12 @@
 
 <div id="night" class="night"><div id="nightNote" class="nn"></div></div>
 
-<div id="meter" class="meter" style="display:none">v0.17</div>
+<div id="meter" class="meter" style="display:none">v0.18</div>
 
 <script>
 (function () {
   'use strict';
-  var VERSION = 'v0.17';
+  var VERSION = 'v0.18';
   // The same page runs on the wall (kiosk app, file://) and on the phones (web app, https)
   var IS_PHONE = location.protocol !== 'file:' && !/[?&]wall\b/.test(location.search);
   if (IS_PHONE) document.documentElement.classList.add('phone');
@@ -1049,6 +1102,7 @@
   // Odín's sitters (Settings): written to the calendar as "Odín @Name", read back by name
   var SITTERS0 = [];
   var SIT_IDX = null, PLAIN = {};
+  var LIGHT_ROOMS0 = ['Despacho', 'Salón', 'Dormitorio'];
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function plainName(s) {
     var p = PLAIN[s];
@@ -1448,6 +1502,7 @@
       quick: QUICK_DEFAULTS.map(function (q) { return { id: q.id, name: q.name, icon: q.icon, pts: q.pts }; }), qlog: [], choreSteps: {}, showPts: true, listsV8: 1,
       odin: odin, photoRot: {}, chores: chores, choreDone: choreDone, choreCal: true,
       night: { on: true, from: 23 * 60 + 30, to: 6 * 60 + 30 }, nightV7: 1, photoOff: {}, kenBurns: true, showMeter: false,
+      lights: { rooms: LIGHT_ROOMS0.slice(), of: {} },
       freezer: [{ name: 'Lasagne', n: 4 }, { name: 'Chili con carne', n: 3 }, { name: 'Lentil soup', n: 4 }, { name: 'Green curry', n: 2 }],
       lists: lists
     };
@@ -1477,6 +1532,8 @@
     if (!o.listsV8) { o.lists = migrateLists(o.lists || []); o.listsV8 = 1; }
     if (!o.langV11) { listsToSpanish(o.lists); o.langV11 = 1; }
     if (!o.sitters) o.sitters = SITTERS0.map(function (s) { return { name: s[0], c: s[1] }; });
+    if (!o.lights || !o.lights.rooms) o.lights = { rooms: LIGHT_ROOMS0.slice(), of: {} };     // v0.18: which light is in which room (shared)
+    if (!o.lights.of) o.lights.of = {};
     if (!o.notif) o.notif = { odin: true, chores: true, lists: true };   // this phone's notifications (not shared)
     if (o.me === undefined) o.me = '';
     if (!o.idsV14) { (o.lists || []).forEach(function (l) { (l.items || []).forEach(function (x) { if (!x.id) x.id = uid(); }); }); o.idsV14 = 1; }
@@ -1724,6 +1781,8 @@
           html += '</div></div>';
         });
       }
+    } else if (sheetKind === 'lights') {
+      html += head(sheetArg === '*' ? 'Lights' : sheetArg) + lightsSheetHtml(sheetArg);
     } else if (sheetKind === 'qr') {
       html += head('Connect a phone');
       var app = window.TM21_SYNC && window.TM21_SYNC.app;
@@ -2401,7 +2460,7 @@
     go('lists', row ? row.getAttribute('data-list') : null);
   });
   $('wxBtn').addEventListener('click', function () { wxSel = 'home'; openSheet('weather'); });
-  $('scrim').addEventListener('click', closeSheet);
+  $('scrim').addEventListener('click', function () { if (Date.now() - LT.lpAt > 800) closeSheet(); });
 
   function odinChanged(key, pop) {
     var idx = stripIndex(key);
@@ -2416,6 +2475,8 @@
     var i = parseInt(el.getAttribute('data-i'), 10);
 
     if (act === 'close') { closeSheet(); return; }
+    if (act === 'lt-one') { var lid = el.getAttribute('data-id'), ls0 = LT.st[lid] || {}; lightsSend([lid], ls0.on ? 'off' : 'on'); return; }
+    if (act === 'lt-room') { lightsSend(groupIds(sheetArg), el.getAttribute('data-k')); return; }
     if (act === 'sit-color') { var s1 = state.sitters[+sheetArg]; if (s1) { s1.c = +el.getAttribute('data-k'); sittersChanged(); renderSheet(); } return; }
     if (act === 'sit-del') {
       var sat = +sheetArg, sgone = state.sitters.splice(sat, 1)[0];
@@ -2549,6 +2610,11 @@
     var c = choreById(sheetArg); if (!c) return;
     c.name = e.target.value; save(); renderClean();
   });
+  $('sheetBody').addEventListener('change', function (e) {          // a slider was let go: brightness or white
+    var t = e.target, k = t.getAttribute && t.getAttribute('data-lt');
+    if (!k) return;
+    lightsSend([t.getAttribute('data-id')], k, +t.value);
+  });
   $('sheetBody').addEventListener('keydown', function (e) {
     if (e.keyCode !== 13 || e.target.id !== 'chStep') return;
     e.preventDefault();
@@ -2570,7 +2636,7 @@
     if (current !== name) leaving(current);
     var prev = current; current = name;
     if (name === 'cal') { calDate = dayAt(arg || 0); }
-    if (name === 'home') { paintClock(new Date()); renderAgenda(); renderTiles(); renderStrip(-1); }
+    if (name === 'home') { paintClock(new Date()); renderLights(); renderAgenda(); renderTiles(); renderStrip(-1); lightsStale(60000); }
     Object.keys(VIEWS).forEach(function (k) {
       var v = $(VIEWS[k]);
       if (k === name) {
@@ -2744,6 +2810,7 @@
            '<button type="button" class="dellist press" data-act="sync-off">Disconnect</button></div>';
     }
     h += '</div>';
+    if (SYNC.url) h += '<div class="scard" id="ltCard">' + lightsCardInner() + '</div>';
     h += '<div class="scard"><h3>Odín’s sitters</h3>';
     state.sitters.forEach(function (s, si) {
       h += '<div class="srow sit press" data-act="sit-open" data-i="' + si + '"><span><i class="sdot b-p' + s.c + '"></i>' + esc(s.name.trim() || 'Sitter') + '</span><span class="chev">' + ICON.chevron + '</span></div>';
@@ -2758,6 +2825,14 @@
          xferHtml() + '</div>';
     $('setBody').innerHTML = h;
   }
+  $('setView').addEventListener('change', function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute('data-ltroom');
+    if (id === null || id === undefined) return;
+    state.lights.of[id] = e.target.value; save(); renderLights();
+  });
+  $('setView').addEventListener('keydown', function (e) {
+    if (e.keyCode === 13 && e.target.id === 'ltRoomIn') { e.preventDefault(); roomAdd(e.target.value); }
+  });
   // Export / Import: everything saved on this browser as one block of text (no calendar address: that is set per frame)
   var xfer = '';
   function xferHtml() {
@@ -2806,6 +2881,9 @@
       return;
     }
     if (act === 'sit-open') { openSheet('sitter', el.getAttribute('data-i')); return; }
+    if (act === 'lt-check') { LT.err = ''; lightsLoad(true); lightsCard('⏳ Asking Govee…'); return; }
+    if (act === 'lt-rmroom') { roomRemove(k); return; }
+    if (act === 'lt-addroom') { var rin = $('ltRoomIn'); if (rin) roomAdd(rin.value); return; }
     if (act === 'qr-open') { openSheet('qr', ''); return; }
     if (act === 'me-pick') { state.me = el.getAttribute('data-k'); save(); deviceSave(); renderSettings(); return; }
     if (act === 'push-on') { pushOn(true); return; }
@@ -3145,9 +3223,183 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return h + '</div>';
   }
 
+  // ================= Lights (Govee, through Odín's account: only the script knows the Govee key) =================
+  // Rooms are shared (state.lights: rooms + which light is where); what the lights are doing is asked when needed.
+  var LT = { list: null, st: {}, err: '', when: 0, loading: false, busy: {}, lpAt: 0, lp: null, today: 0 };
+  try { var lt0 = JSON.parse(localStorage.getItem('tm21lights') || 'null'); if (lt0) { LT.list = lt0.list || null; LT.st = lt0.st || {}; } } catch (e) {}
+  var BULB = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.9 11.7c.7.6 1.2 1.4 1.3 2.3h5.2c.1-.9.6-1.7 1.3-2.3A6.5 6.5 0 0 0 12 2.5z"/></svg>';
+  var POWER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>';
+  var ROOM_HINTS = [[/despacho|oficina|office|b[uü]ro|arbeit|escritorio|desk|study/i, 'Despacho'], [/sal[oó]n|living|wohn|sof[aá]|\btv\b|comedor|dining|lounge/i, 'Salón'], [/dormitorio|habitaci[oó]n|bed|schlaf|cama|cuarto|nacht/i, 'Dormitorio']];
+  function ltKeep() { try { localStorage.setItem('tm21lights', JSON.stringify({ list: LT.list, st: LT.st })); } catch (e) {} }
+  function roomOfLight(l) {                     // '-' = not shown · '' = Other
+    var r = state.lights.of[l.id];
+    if (r === '-') return '-';
+    return r && state.lights.rooms.indexOf(r) > -1 ? r : '';
+  }
+  function autoRooms() {                        // new lights go to the room their name suggests (once)
+    var changed = false, rooms = state.lights.rooms;
+    (LT.list || []).forEach(function (l) {
+      if (state.lights.of[l.id] !== undefined) return;
+      var n = plainName(l.name), r = '';
+      rooms.forEach(function (x) { if (!r && n.indexOf(plainName(x)) > -1) r = x; });
+      ROOM_HINTS.forEach(function (h) { if (!r && h[0].test(l.name) && rooms.indexOf(h[1]) > -1) r = h[1]; });
+      state.lights.of[l.id] = r; changed = true;
+    });
+    if (changed) save();
+  }
+  function lightGroups() {                      // rooms in their order, "Other" last, only rooms with lights
+    var by = {}, out = [];
+    (LT.list || []).forEach(function (l) { var r = roomOfLight(l); if (r === '-') return; (by[r] = by[r] || []).push(l); });
+    state.lights.rooms.concat(['']).forEach(function (r) { if (by[r]) out.push({ name: r || 'Other', key: r || '', lights: by[r] }); });
+    return out;
+  }
+  function groupIds(key) {
+    if (key === '*') return (LT.list || []).filter(function (l) { return roomOfLight(l) !== '-'; }).map(function (l) { return l.id; });
+    var g = lightGroups().filter(function (x) { return x.name === key; })[0];
+    return g ? g.lights.map(function (l) { return l.id; }) : [];
+  }
+  function isOn(l) { return !!(LT.st[l.id] && LT.st[l.id].on); }
+  function renderLights() {
+    var box = $('lightsRow'), gs = SYNC.url && LT.list ? lightGroups() : [];
+    if (!gs.length) { box.classList.remove('shown'); box.innerHTML = ''; return; }
+    var h = '', any = false;
+    gs.forEach(function (g) {
+      var on = g.lights.filter(isOn).length, busy = g.lights.some(function (l) { return LT.busy[l.id]; });
+      if (on) any = true;
+      h += '<button type="button" class="lr press' + (on ? ' on' : '') + (busy ? ' busy' : '') + '" data-room="' + esc(g.name) + '"><span class="lb">' + BULB + '</span>' +
+           '<span class="lw"><span class="ln">' + esc(g.name) + '</span><span class="ls">' + (on ? (on === g.lights.length ? 'On' : on + ' of ' + g.lights.length + ' on') : 'Off') + '</span></span></button>';
+    });
+    h += '<button type="button" class="lr alloff press' + (any ? '' : ' dim') + '" data-room="*off"><span class="lb">' + POWER + '</span><span class="lw"><span class="ln">All off</span><span class="ls">' + (LT.err ? 'Check Settings' : '&nbsp;') + '</span></span></button>';
+    box.innerHTML = h;
+    box.style.gridTemplateColumns = IS_PHONE ? '' : 'repeat(' + gs.length + ', minmax(0, 1fr)) 118px';
+    box.classList.add('shown');
+  }
+  function lightsShowAll() {
+    if (current === 'home') renderLights();
+    if (current === 'settings') lightsCard();
+    if (sheetKind === 'lights') { var a = document.activeElement; if (!(a && a.getAttribute && a.getAttribute('data-lt'))) renderSheet(); }
+  }
+  function lightsErr(e, j) {
+    var m = e ? String(e.message || e) : (j && j.error) || 'no answer';
+    return m === 'unknown action' ? 'Update the script in Odín’s account to v0.6' : m;
+  }
+  function lightsLoad(fresh) {
+    if (!SYNC.url || LT.loading) return;
+    LT.loading = true;
+    callScript({ action: 'lights', fresh: fresh ? 1 : 0 }, function (err, j) {
+      LT.loading = false; LT.when = Date.now(); LT.whenTxt = hm(nowMinutes());
+      if (err || !j || !j.ok) { LT.err = lightsErr(err, j); lightsShowAll(); return; }
+      LT.err = ''; LT.list = j.lights || []; LT.today = j.today || 0;
+      Object.keys(j.states || {}).forEach(function (id) { if (!LT.busy[id]) LT.st[id] = j.states[id]; });
+      ltKeep(); autoRooms(); lightsShowAll();
+    });
+  }
+  function lightsStale(ms) { if (SYNC.url && Date.now() - LT.when > ms) lightsLoad(false); }
+  /** Switch lights at once on screen, then for real; if Govee says no, they go back and a message explains. */
+  function lightsSend(ids, cmd, value) {
+    ids = ids.filter(function (id) { return !LT.busy[id]; });
+    if (!ids.length || !SYNC.url) return;
+    var before = {};
+    ids.forEach(function (id) {
+      before[id] = JSON.parse(JSON.stringify(LT.st[id] || {}));
+      var s = LT.st[id] = LT.st[id] || {};
+      if (cmd === 'on' || cmd === 'off') s.on = cmd === 'on'; else s[cmd] = value;
+      LT.busy[id] = 1;
+    });
+    lightsShowAll();
+    postScript({ action: 'light' }, { ids: ids, cmd: cmd, value: value }, function (err, j) {
+      ids.forEach(function (id) { delete LT.busy[id]; });
+      if (j && j.states) Object.keys(j.states).forEach(function (id) { if (!j.states[id].err) LT.st[id] = j.states[id]; });
+      if (err || !j || !j.ok) {
+        ids.forEach(function (id) { if (!(j && j.done && j.done[id])) LT.st[id] = before[id]; });
+        toast('💡 ' + lightsErr(err, j));
+      }
+      ltKeep(); lightsShowAll();
+    });
+  }
+  function roomTap(key) {
+    if (key === '*off') {
+      var on = (LT.list || []).filter(function (l) { return roomOfLight(l) !== '-' && isOn(l); }).map(function (l) { return l.id; });
+      if (!on.length) { toast('All lights are off'); return; }
+      lightsSend(on, 'off'); return;
+    }
+    var ids = groupIds(key), anyOn = ids.some(function (id) { return LT.st[id] && LT.st[id].on; });
+    lightsSend(ids, anyOn ? 'off' : 'on');
+    if (!state.ltHint) { state.ltHint = 1; save(); setTimeout(function () { toast('Tip: hold a room to dim each light'); }, 400); }
+  }
+  (function () {                                 // tap = switch the room · hold = the room's lights one by one
+    var row = $('lightsRow'), lp = { t: 0, x: 0, y: 0, fired: false };
+    row.addEventListener('pointerdown', function (e) {
+      var b = e.target.closest('[data-room]'); clearTimeout(lp.t); lp.fired = false;
+      if (!b || b.getAttribute('data-room') === '*off') return;
+      lp.x = e.clientX; lp.y = e.clientY;
+      lp.t = setTimeout(function () { lp.fired = true; LT.lpAt = Date.now(); if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} openSheet('lights', b.getAttribute('data-room')); lightsStale(20000); }, 550);
+    });
+    row.addEventListener('pointermove', function (e) { if (Math.abs(e.clientX - lp.x) + Math.abs(e.clientY - lp.y) > 12) clearTimeout(lp.t); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { row.addEventListener(n, function () { clearTimeout(lp.t); }); });
+    row.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    row.addEventListener('click', function (e) {
+      if (lp.fired) { lp.fired = false; return; }
+      var b = e.target.closest('[data-room]'); if (b) roomTap(b.getAttribute('data-room'));
+    });
+  })();
+  function lightsSheetHtml(key) {
+    var ids = groupIds(key), byId = {}, h = '';
+    (LT.list || []).forEach(function (l) { byId[l.id] = l; });
+    ids.forEach(function (id) {
+      var l = byId[id], s = LT.st[id] || {}, mid = function (r) { return Math.round((r[0] + r[1]) / 2); };
+      h += '<div class="lone' + (LT.busy[id] ? ' busy' : '') + '"><div class="lhd"><b>' + esc(l.name) + '</b><button type="button" class="pin' + (s.on ? ' on' : '') + '" data-act="lt-one" data-id="' + esc(id) + '" aria-label="On or off"><i></i></button></div>';
+      if (l.br) h += '<div class="lsl"><span>Bright</span><input type="range" data-lt="br" data-id="' + esc(id) + '" min="' + l.br[0] + '" max="' + l.br[1] + '" step="1" value="' + (s.br !== undefined ? s.br : mid(l.br)) + '"></div>';
+      if (l.ct) h += '<div class="lsl"><span>Warm</span><input type="range" data-lt="ct" data-id="' + esc(id) + '" min="' + l.ct[0] + '" max="' + l.ct[1] + '" step="50" value="' + (s.ct || Math.min(l.ct[1], Math.max(l.ct[0], 3000))) + '"><span>Cold</span></div>';
+      if (s.err) h += '<div class="lerr">' + esc(s.err) + '</div>';
+      h += '</div>';
+    });
+    if (!ids.length) h += '<div class="sd">No lights here · Settings → Lights</div>';
+    else h += '<div class="sbtns"><button type="button" class="linkrow press" data-act="lt-room" data-k="on">All on</button><button type="button" class="linkrow press" data-act="lt-room" data-k="off">All off</button></div>';
+    if (LT.err) h += '<div class="lerr">' + esc(LT.err) + '</div>';
+    return h;
+  }
+  function lightsCardInner(msg) {
+    var h = '<h3>Lights</h3>';
+    var st = msg || (LT.err ? '⚠️ ' + esc(LT.err) : !LT.list ? '⏳ Asking Govee…' : !LT.list.length ? 'Govee shows no lights for this key' :
+             '💡 Govee · ' + LT.list.length + (LT.list.length === 1 ? ' light' : ' lights') + (LT.whenTxt ? ' · ' + LT.whenTxt : ''));
+    h += '<div class="sd">' + st + '<br>On Home: tap a room to switch it, hold it to dim each light.</div>';
+    var rooms = state.lights.rooms;
+    (LT.list || []).forEach(function (l) {
+      var r = state.lights.of[l.id], v = r === '-' ? '-' : r && rooms.indexOf(r) > -1 ? r : '';
+      h += '<div class="srow lrw"><span>' + esc(l.name) + '</span><select class="lsel" data-ltroom="' + esc(l.id) + '">' +
+           rooms.map(function (x) { return '<option value="' + esc(x) + '"' + (v === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') +
+           '<option value=""' + (v === '' ? ' selected' : '') + '>Other</option><option value="-"' + (v === '-' ? ' selected' : '') + '>Not on Home</option></select></div>';
+    });
+    h += '<div class="sd" style="margin:12px 0 4px">Rooms</div><div class="rchips">' + rooms.map(function (x) { return '<span>' + esc(x) + '<button type="button" data-act="lt-rmroom" data-k="' + esc(x) + '" aria-label="Remove room">×</button></span>'; }).join('') + '</div>' +
+         '<div class="stadd"><input id="ltRoomIn" class="lname-in" type="text" autocomplete="off" placeholder="New room"><button type="button" class="linkrow press" data-act="lt-addroom">Add</button></div>' +
+         '<div class="srow"><span></span><button type="button" class="linkrow press" data-act="lt-check">Check lights again</button></div>';
+    return h;
+  }
+  function lightsCard(msg) {
+    var c = $('ltCard'); if (!c) return;
+    var a = document.activeElement; if (a && c.contains(a) && /^(INPUT|SELECT)$/.test(a.tagName)) return;
+    c.innerHTML = lightsCardInner(msg);
+  }
+  function roomAdd(name) {
+    name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+    if (!name) return;
+    if (state.lights.rooms.some(function (x) { return plainName(x) === plainName(name); })) { toast('That room is already there'); return; }
+    state.lights.rooms.push(name); save(); var a = $('ltRoomIn'); if (a) a.blur(); lightsCard(); renderLights();
+  }
+  function roomRemove(name) {
+    var i = state.lights.rooms.indexOf(name); if (i < 0) return;
+    state.lights.rooms.splice(i, 1);
+    Object.keys(state.lights.of).forEach(function (id) { if (state.lights.of[id] === name) state.lights.of[id] = ''; });
+    save(); lightsCard(); renderLights();
+    toast('Room removed · its lights are in Other', function () {
+      state.lights.rooms.splice(i, 0, name); save(); lightsCard(); renderLights();
+    });
+  }
+
   // ================= Household data shared through Odín's account (lists, chores, freezer, points, sitters) =================
   // Each device keeps the last version it got from the store (base). It sends base + its own version; the script merges.
-  var SHARED = ['lists', 'chores', 'choreDone', 'choreSteps', 'quick', 'qlog', 'freezer', 'sitters', 'showPts', 'lateFrom'];
+  var SHARED = ['lists', 'chores', 'choreDone', 'choreSteps', 'quick', 'qlog', 'freezer', 'sitters', 'showPts', 'lateFrom', 'lights'];
   var IS_WALL = !IS_PHONE;                            // only the wall may fill an empty store
   var DS = { rev: 0, base: null, busy: false, timer: 0, err: '', when: '', ready: false, again: false, ui: false };
   try { var ds0 = JSON.parse(localStorage.getItem('tm21data') || 'null'); if (ds0) { DS.rev = ds0.rev || 0; DS.base = ds0.base || null; } } catch (e) {}
@@ -3180,7 +3432,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function refreshViews() {                           // after a change from another device; waits while someone is typing or dragging
     if (busyUI()) { DS.ui = true; return; }
     DS.ui = false; SIT_IDX = null;
-    if (current === 'home') { renderAgenda(); renderTiles(); renderStrip(-1); }
+    if (current === 'home') { renderLights(); renderAgenda(); renderTiles(); renderStrip(-1); }
     else if (current === 'lists') renderLists();
     else if (current === 'clean') renderClean();
     else if (current === 'settings') renderSettings();
@@ -3544,7 +3796,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!photoOn) return;
     photoOn = false; stopAuto();
     setCovered(false);
-    if (current === 'home') { paintClock(new Date()); renderAgenda(); renderStrip(-1); }
+    if (current === 'home') { paintClock(new Date()); renderAgenda(); renderStrip(-1); lightsStale(60000); }
     $('photos').classList.remove('on');
     setTimeout(function () { if (!photoOn) $('photos').classList.add('gone'); }, 750);
     resetIdle();
@@ -3603,6 +3855,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     setInterval(driveSync, 30 * 60 * 1000);
   }
   setInterval(function () { if (!$('night').classList.contains('on')) syncNow(); }, 5 * 60 * 1000);
+  // lights: the wall every 5 min while Home is really on screen (not behind photos or the night), a phone every minute
+  if (SYNC.url) setTimeout(function () { lightsLoad(false); }, IS_PHONE ? 800 : 5000);
+  setInterval(function () {
+    if (document.hidden || current !== 'home' || document.body.classList.contains('covered') || $('night').classList.contains('on')) return;
+    lightsStale(IS_PHONE ? 55000 : 5 * 60 * 1000);
+  }, 30000);
+  if (IS_PHONE) document.addEventListener('visibilitychange', function () { if (!document.hidden && current === 'home') lightsStale(20000); });
+  renderLights();
   renderStrip(-1);
   renderTiles();
   renderWxBtn();
