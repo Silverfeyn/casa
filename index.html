@@ -1011,12 +1011,12 @@
 
 <div id="night" class="night"><div id="nightNote" class="nn"></div></div>
 
-<div id="meter" class="meter" style="display:none">v0.22</div>
+<div id="meter" class="meter" style="display:none">v0.23</div>
 
 <script>
 (function () {
   'use strict';
-  var VERSION = 'v0.22';
+  var VERSION = 'v0.23';
   // The same page runs on the wall (kiosk app, file://) and on the phones (web app, https)
   var IS_PHONE = location.protocol !== 'file:' && !/[?&]wall\b/.test(location.search);
   if (IS_PHONE) document.documentElement.classList.add('phone');
@@ -2917,6 +2917,11 @@
     if (act === 'sit-open') { openSheet('sitter', el.getAttribute('data-i')); return; }
     if (act === 'lt-check') { LT.err = ''; lightsLoad(true); lightsCard('⏳ Asking Govee…'); return; }
     if (act === 'lt-rmroom') { roomRemove(k); return; }
+    if (act === 'lt-dvpick') {
+      var cur = dvChosen(), i = cur.indexOf(k);
+      if (i > -1) cur.splice(i, 1); else cur.push(k);
+      state.lights.dv = cur; save(); lightsCard(); return;
+    }
     if (act === 'lt-addroom') { var rin = $('ltRoomIn'); if (rin) roomAdd(rin.value); return; }
     if (act === 'qr-open') { openSheet('qr', ''); return; }
     if (act === 'me-pick') { state.me = el.getAttribute('data-k'); save(); deviceSave(); renderSettings(); return; }
@@ -3332,10 +3337,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
   // TV: the HDMI inputs of the AI Sync Box and DreamView (box + the lights that follow it), if Govee offers them
   function tvHost() {
-    var shown = (LT.list || []).filter(function (l) { return roomOfLight(l) !== '-'; });
-    return shown.filter(function (l) { return l.hdmi && l.hdmi.length; })[0] || shown.filter(function (l) { return l.dv; })[0] || null;
+    var shown = (LT.list || []).filter(function (l) { return roomOfLight(l) !== '-'; }), dv = dvIds();
+    return shown.filter(function (l) { return l.hdmi && l.hdmi.length; })[0] || shown.filter(function (l) { return dv.indexOf(l.id) > -1; })[0] || null;
   }
-  function dvIds() { return (LT.list || []).filter(function (l) { return l.dv && roomOfLight(l) !== '-'; }).map(function (l) { return l.id; }); }
+  function dvChosen() {                        // ids the DreamView button switches (only lights that offer DreamView)
+    var can = (LT.list || []).filter(function (l) { return l.dv; }), pick = state.lights.dv;
+    if (!Array.isArray(pick)) pick = can.filter(function (l) { return (l.hdmi && l.hdmi.length) || /\btv\b/i.test(l.name); }).map(function (l) { return l.id; });
+    return can.filter(function (l) { return pick.indexOf(l.id) > -1; }).map(function (l) { return l.id; });
+  }
+  function dvIds() { return dvChosen().filter(function (id) { var l = lightById(id); return l && roomOfLight(l) !== '-'; }); }
   function tvRow() {
     var host = tvHost(), s = LT.st[host.id] || {}, h = '<div class="tvrow">';
     if (host.hdmi && host.hdmi.length) {
@@ -3458,6 +3468,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
            rooms.map(function (x) { return '<option value="' + esc(x) + '"' + (v === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') +
            '<option value=""' + (v === '' ? ' selected' : '') + '>Other</option><option value="-"' + (v === '-' ? ' selected' : '') + '>Hidden</option></select></div>';
     });
+    var dvCan = (LT.list || []).filter(function (l) { return l.dv; });
+    if (dvCan.length) {
+      var dvOn = dvChosen();
+      h += '<div class="sd" style="margin:12px 0 4px">🎬 DreamView button: these follow the TV</div><div class="spotchips">' + dvCan.map(function (l) {
+        return '<button type="button" class="press' + (dvOn.indexOf(l.id) > -1 ? ' sel' : '') + '" data-act="lt-dvpick" data-k="' + esc(l.id) + '">' + esc(l.name) + '</button>';
+      }).join('') + '</div>';
+    }
     h += '<div class="sd" style="margin:12px 0 4px">Rooms</div><div class="rchips">' + rooms.map(function (x) { return '<span>' + esc(x) + '<button type="button" data-act="lt-rmroom" data-k="' + esc(x) + '" aria-label="Remove room">×</button></span>'; }).join('') + '</div>' +
          '<div class="stadd"><input id="ltRoomIn" class="lname-in" type="text" autocomplete="off" placeholder="New room"><button type="button" class="linkrow press" data-act="lt-addroom">Add</button></div>' +
          '<div class="srow"><span></span><button type="button" class="linkrow press" data-act="lt-check">Check lights again</button></div>';
