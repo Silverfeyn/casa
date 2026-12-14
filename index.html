@@ -849,6 +849,22 @@
   .tvrow .dvbox .seg button { flex: none; padding: 11px 18px; }
   .tvrow .dvbox .seg button.sel.lit { background: var(--lit-bg); color: var(--lit); }
   .tvrow .dvbox .seg button.busy { animation: ltpulse 0.8s ease-in-out infinite alternate; }
+  /* ===== v0.27 phone Home: scrolls instead of cutting (big system text, many chips), smaller Odín row ===== */
+  html.phone { height: auto; }
+  html.phone body { height: auto; min-height: 100vh; overflow: visible; }
+  html.phone .app { height: auto; min-height: 100vh; }
+  html.phone .agenda { flex: none; overflow: visible; }
+  html.phone .lvbody, html.phone .sheet { overscroll-behavior: contain; }
+  html.phone .odin { margin-top: 10px; }
+  html.phone .odin .label { font-size: 15px; }
+  html.phone .odin .label svg { width: 16px; height: 16px; margin-right: 6px; }
+  html.phone .strip { grid-template-columns: repeat(7, 54px); grid-gap: 5px; margin-top: 6px; padding: 2px 2px 4px; }
+  html.phone .pill { border-radius: 13px; padding: 5px 4px 4px; }
+  html.phone .pill.today { box-shadow: 0 0 0 2px var(--ink); }
+  html.phone .pill .d { font-size: 12px; margin-bottom: 3px; }
+  html.phone .hb { font-size: 12px; height: 19px; border-radius: 7px; }
+  html.phone .hb + .hb { margin-top: 3px; }
+  html.phone .hb.one { height: 41px; font-size: 13px; }
   html.phone .tvrow .seg { flex-basis: 100%; margin: 0 0 8px; }
   html.phone .tvrow .seg button { font-size: 15px; padding: 9px 0; }
   html.phone .dvbox { width: 100%; justify-content: space-between; }
@@ -1019,12 +1035,12 @@
 
 <div id="night" class="night"><div id="nightNote" class="nn"></div></div>
 
-<div id="meter" class="meter" style="display:none">v0.26</div>
+<div id="meter" class="meter" style="display:none">v0.27</div>
 
 <script>
 (function () {
   'use strict';
-  var VERSION = 'v0.26';
+  var VERSION = 'v0.27';
   // The same page runs on the wall (kiosk app, file://) and on the phones (web app, https)
   var IS_PHONE = location.protocol !== 'file:' && !/[?&]wall\b/.test(location.search);
   if (IS_PHONE) document.documentElement.classList.add('phone');
